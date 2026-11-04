@@ -40,7 +40,6 @@ try {
   if (network && !/^[a-zA-Z0-9_.:-]{1,40}$/.test(network)) throw new Error('Ungültige Netzwerkschnittstelle.');
   await fs.mkdir('/data/matter', { recursive: true, mode: 0o700 });
   const installer = new Installer('/homeassistant', '/opt/fp400/integration/aqara_fp400');
-  await installer.recover();
   let ready = false;
   // Do not pass the Supervisor token to the independent Matter server process.
   const env = { ...process.env, ...(network ? { PRIMARY_INTERFACE: network } : {}) };

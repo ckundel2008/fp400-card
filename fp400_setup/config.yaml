@@ -1,5 +1,5 @@
 name: FP400 Controller
-version: "0.2.2"
+version: "0.2.3-beta.1"
 slug: fp400_setup
 description: Dauerhafter Zusatzcontroller für FP400-Zonen und Live-Positionen
 url: https://github.com/ckundel2008/fp400-card
@@ -7,7 +7,7 @@ arch:
   - amd64
   - aarch64
 homeassistant: "2026.9.0"
-stage: stable
+stage: experimental
 startup: services
 boot: auto
 init: false

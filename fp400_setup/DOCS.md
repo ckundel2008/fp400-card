@@ -1,80 +1,29 @@
-# Einrichtung
+# FP400 Controller – Übergang / Transition 0.2.3-beta.1
 
-1. Vollständige HA-Sicherung erstellen; bei externem Matter-Server dessen Daten zusätzlich sichern.
-2. App starten, **Beim Booten starten** aktivieren und **Weboberfläche öffnen** wählen. Für eine Erstinstallation **Einrichtung** öffnen; bei vorhandener Kopplung erscheint zunächst **Übersicht**.
-3. Sicherung bestätigen und die Integration bevorzugt über HACS installieren. Alternativ **Mitgelieferte Integration installieren** wählen. Eine ersetzte Version wird unter `/config/fp400-sicherungen/<ID>/aqara_fp400` aufbewahrt. Neuere oder nicht sicher vergleichbare Versionen werden nicht überschrieben; eine bereits identische Installation muss nicht wiederholt werden.
-4. HA einmal neu starten, Assistenten wieder öffnen.
-5. Nur wenn in diesem Zusatzcontroller noch keine Kopplung gespeichert ist: Beim bereits in HA gekoppelten FP400 **Gerät teilen / Mit anderem Ökosystem verbinden** wählen und den neuen Freigabecode im Assistenten eingeben. Kein Werksreset, keine bestehende Kopplung löschen, keinen anderen Matter-Server umstellen. Bei einem Update mit gespeicherter Kopplung diesen Schritt überspringen.
-6. Nach erfolgreicher zusätzlicher Verbindung unter **Einstellungen → Geräte & Dienste → Integration hinzufügen** die Integration **Aqara FP400 (Zusatzcontroller)** hinzufügen. Bei vorhandenem FP400-Eintrag dessen Konfigurieren-Dialog nutzen und den Zusatzcontroller aktivieren.
-7. Live-Positionen einschalten, bisherige Geräte prüfen und fertigen Zustand einschließlich dieser App sichern.
+## Deutsch
 
-# Karte zum Dashboard hinzufügen
+Diese Beta dient bestehenden Installationen der lokalen ZIP-App und der bisherigen GitHub-App als Übergang zum eigenständigen Repository `https://github.com/ckundel2008/fp400-controller`. Sie betreibt den alten Controller bis zum manuellen Wechsel weiter. Die FP400-Integration wird über HACS verwaltet; diese App installiert sie nicht. Den normalen Matter-Server und seine Geräte unverändert lassen und den FP400 nicht neu koppeln.
 
-1. **Dashboard bearbeiten → Karte hinzufügen → Nach Karte** öffnen.
-2. Nach **FP400** suchen und **FP400 Radar – Zonen und Personen** auswählen.
-3. Unter **Zonen** das gewünschte Radar-Gerät wählen. **Verfolgte Personen** und **Bereiche** desselben Geräts prüfen; eindeutige Sensoren werden vorausgewählt.
-4. Bei Bedarf Titel, Darstellung **Oben/Unten** und **Kartendrehung** wählen, dann **Speichern → Fertig**. Die Drehung von −180° bis 180° verändert nur die Darstellung; positive Winkel drehen im Uhrzeigersinn. Personenanzahl ist kein Ersatz für den Sensor Verfolgte Personen. Entry/Exit, Monitoring und Interference kommen gemeinsam aus Bereiche.
+1. Ein vollständiges Home-Assistant-Backup einschließlich der alten FP400-App und ihrer Daten erstellen und prüfen. `network_interface` und die bisherigen Autostart- und Watchdog-Einstellungen notieren. Alte App nicht deinstallieren.
+2. Die alte App auf diese Übergangsversion aktualisieren. Bei einer GitHub-App die Beta nur aus einer ausdrücklich bereitgestellten Quelle installieren. Bei einer lokalen ZIP-App vor dem Austausch die bisherigen App-Quelldateien sichern und als Administrator den Inhalt von `fp400-app.zip` im lokalen App-Verzeichnis `fp400_setup` ersetzen; App-Katalog neu laden und App neu erstellen/aktualisieren. Der beiliegende Erstinstallationshelfer überschreibt bestehende Dateien bewusst nicht. App-Daten nicht löschen. Ohne bereitgestellte Beta ist dieser Schritt nicht möglich.
+3. In der alten App Watchdog deaktivieren, `migration_mode: export` setzen und die App neu starten. Der Controller bleibt nach dem Export angehalten. Im Protokoll muss „Export vollständig geprüft“ stehen. Bei Fehlern abbrechen und die Sicherung behalten.
+4. Alte App stoppen und Autostart sowie Watchdog deaktiviert lassen. Erst danach fortfahren. Niemals beide Controller gleichzeitig starten.
+5. In Einstellungen → Apps → App-Store → Repositories `https://github.com/ckundel2008/fp400-controller` hinzufügen und die neue Controller-App installieren. Vor ihrem ersten Start die bisherige `network_interface` übernehmen und `migration_mode: import` setzen. Nur starten, wenn die alte App gestoppt ist.
+6. Der Import liest den geschützten lokalen Transfer `/config/fp400-migration` (in der App `/homeassistant/fp400-migration`), prüft ihn und startet anschließend den neuen Controller. Im Protokoll „Kopplungsdaten geprüft übernommen“ und anschließend die Verbindung prüfen. `migration_mode` auf `none` zurückstellen. FP400, Zonen und Live-Tracking prüfen; nicht neu koppeln. Die Integration separat über HACS verwalten.
+7. Die alte App für den Rückweg installiert und gestoppt lassen. Bei Rückkehr erst die neue App stoppen und ihren Autostart und Watchdog deaktivieren; dann die alte App auf `migration_mode: none` setzen und starten. Den normalen Matter-Server nicht ändern.
 
-Fehlt die Karte oder erscheint „Visueller Editor wird nicht unterstützt“, ist meist noch die alte Karte geladen: Integration aktualisieren, HA nach einem vollständigen Integrationsupdate neu starten und den Browser vollständig neu laden. Die Ressourcenkennung muss zur tatsächlich installierten Datei passen. Keine doppelte FP400-Ressource hinzufügen und keine Geräte neu koppeln. Ausführliche [Update- und Cache-Hilfe](https://github.com/ckundel2008/fp400-card/blob/main/ANLEITUNG.md#update-einer-bestehenden-installation).
+Der Transfer enthält vertrauliche Matter-Kopplungsdaten. Nicht veröffentlichen oder Support-Anhängen beifügen. Die Daten werden nicht automatisch gelöscht oder überschrieben. Ein vorhandener Transfer verhindert einen erneuten Export; dessen sichere Verwaltung ist manuell erforderlich. Eine abweichend gefüllte Zielinstallation wird nicht überschrieben.
 
-# Übersicht und Kartenbedienung
+## English
 
-**Übersicht** zeigt Controller-Erreichbarkeit, gespeicherte Kopplung und Sensor-Erreichbarkeit getrennt. Bei einem gespeicherten, aber offline gemeldeten FP400 Stromversorgung und Netzwerk prüfen; nicht erneut anlernen. Die Versionsangaben unterscheiden installierte Dateien und die mitgelieferte Integration. „Hier nicht geprüft“ bestätigt weder ein Update noch dessen Abwesenheit; veröffentlichte Updates in HACS beziehungsweise im HA-App-Store prüfen. Nach einem Integrationsupdate den erforderlichen HA-Neustart beachten.
+This beta is a bridge for existing local ZIP and old GitHub app installations to `https://github.com/ckundel2008/fp400-controller`. The old controller keeps running until you switch manually. Manage the FP400 integration through HACS; this app does not install it. Leave the normal Matter server and devices untouched and do not re-pair the FP400.
 
-Die Dashboard-Karte startet als Live-Ansicht. **Bereiche bearbeiten** aktiviert Flächenänderungen. **Speichern** überträgt einen Entwurf und wartet auf die Sensorbestätigung. Bei ungespeicherten Änderungen öffnet **Abbrechen** eine Rückfrage mit **Speichern**, **Verwerfen** und **Weiter bearbeiten**.
+1. Create and verify a complete Home Assistant backup including the old FP400 app and its data. Record `network_interface`, autostart and watchdog settings. Do not uninstall the old app.
+2. Update the old app to this transition version. For a GitHub app, use the beta only when explicitly provided. For a local ZIP app, back up its source files, then as administrator replace the contents of the local `fp400_setup` app directory with `fp400-app.zip`, reload the app store and rebuild/update the app. The included first-install helper deliberately refuses to overwrite an existing app. Do not delete app data. This step requires the beta to be available.
+3. Disable the old app's watchdog, set `migration_mode: export` and restart it. The controller remains idle after export. Confirm “Export vollständig geprüft” in the log; stop on errors and keep the backup.
+4. Stop the old app and leave autostart and watchdog disabled. Never run both controllers at once.
+5. Add `https://github.com/ckundel2008/fp400-controller` under Settings → Apps → App Store → Repositories and install the new controller app. Before its first start, copy the previous `network_interface` and set `migration_mode: import`. Start it only after the old app is stopped.
+6. Import reads the protected local transfer `/config/fp400-migration` (inside the app `/homeassistant/fp400-migration`), verifies it and then starts the new controller. Confirm “Kopplungsdaten geprüft übernommen” in the log and check connectivity. Set `migration_mode` back to `none`. Verify FP400, zones and live tracking without re-pairing. Manage the integration separately through HACS.
+7. Keep the old app installed and stopped for rollback. To return, first stop the new app and disable its autostart and watchdog; set the old app to `migration_mode: none` and start it. Leave the normal Matter server unchanged.
 
-Zonennamen werden HA-lokal für alle unsere Karten gespeichert. Der vorhandene HA-Anzeigename bleibt standardmäßig unverändert. Nur Administratoren können vor einer Speicherung **Auch den HA-Anwesenheitssensor umbenennen (nur diesmal)** aktivieren. Dazu muss die Belegungsentität eindeutig zugeordnet sein; die Vorschau zeigt Entität sowie bisherigen und neuen Namen. Entitäts-ID und Kopplungen bleiben erhalten. Bei geänderter Zuordnung oder geändertem Anzeigenamen zuerst die Vorschau aktualisieren. Ein leerer Name setzt nur den Kartennamen zurück.
-
-Mit **Stelle als Interferenz markieren** bei einer aktuellen ausgewählten Erkennung entsteht ein Entwurf aus bis zu vier Sensorzellen. Vorhandene Interferenzflächen bleiben enthalten. Erst **Speichern** ändert den Sensor; **Abbrechen → Verwerfen** entfernt den Entwurf. Die Kartendrehung hat darauf keinen Einfluss.
-
-Nach 15 Sekunden ohne Positionsmeldung zeigt die Karte veraltete Daten an. Das beweist weder einen leeren Raum noch einen offline befindlichen Sensor. Fehlende Meldungen, ausgeschaltete Live-Positionen, Verbindungsfehler und Zeitstempel mit Uhrabweichung werden getrennt angezeigt. Veraltete oder zeitlich unplausible Erkennungen lassen sich nicht verwerfen oder als Interferenzentwurf verwenden.
-
-# Optionen und Berechtigungen
-
-`network_interface` bleibt normalerweise leer (automatische Auswahl). Bei mehreren Netzwerkkarten lässt sich dort der Linux-Schnittstellenname zum FP400 eintragen. Änderungen erfordern einen Neustart ausschließlich dieser App.
-
-Host-Netzwerk ist für lokale IPv6-/Matter-Erreichbarkeit erforderlich. Die Weboberfläche akzeptiert ausschließlich den authentifizierten Supervisor-Ingress. Es wird kein LAN-Webport freigegeben. Der separate Matter-WebSocket ist ausschließlich am HA-Rechner auf `127.0.0.1:5581` erreichbar.
-
-Der Schreibzugriff auf den HA-Konfigurationsordner dient ausschließlich der FP400-Integration und deren Sicherungen. Die App erhält weder den Docker-Socket noch Zugriff auf die Daten des bestehenden Matter-Servers oder die HA-Steuerungs-API. Schutzmodus eingeschaltet lassen.
-
-# Fehlerbehebung
-
-- Port 5581 belegt: bereits vorhandenen Zusatzcontroller identifizieren; bestehenden Hauptserver nicht verändern.
-- Kein Sensor gefunden: Freigabefenster neu öffnen, frischen Code und Netzwerk/IPv6 prüfen. Kein Werksreset.
-- Kopplung unklar: eine Minute warten; bleibt sie unbestätigt, nur diese App stoppen/starten und danach frischen Code verwenden.
-- Sensor gespeichert, aber offline: Netzwerk/Stromversorgung/Border-Router prüfen; nicht erneut anlernen.
-- Kein passender ursprünglicher Sensor: derselbe FP400 muss direkt in HA Matter vorhanden sein. Zuordnung erfolgt über Seriennummer, Hersteller und Produkt.
-- Installation der Integration gescheitert: Meldung im Dialog prüfen. Verknüpfte Ordner/Dateien werden nicht überschrieben. Eine vorhandene Originalintegration wird gesichert.
-
-# Updates / Abschalten
-
-Dieses Paket: **FP400 Controller 0.2.0**, mit Integration 1.3.0. Die bisherige App „FP400 Einrichtung“ erhält einen passenden Namen für ihren dauerhaften Betrieb. Übersicht und Einrichtung sind getrennt erreichbar. App-Slug und Kopplungsdaten bleiben erhalten. Die Karte ergänzt zentrale Zonennamen, ausdrückliche Flächenbearbeitung, Kartendrehung und einen Störflächenentwurf für ausgewählte Erkennungen. Pro Namensspeicherung lässt sich optional auch der Anzeigename der eindeutig zugeordneten HA-Belegungsentität ändern. Entitäts-IDs bleiben unverändert.
-
-1. Vollständige HA-Sicherung einschließlich dieser App erstellen.
-2. Bei Installation über unser GitHub-App-Repository den App-Store aktualisieren, die bestehende **FP400 Controller** öffnen und **Aktualisieren** wählen. Die App wird dabei neu gestartet. Nicht deinstallieren.
-3. Nach dem Start den vorhandenen FP400 prüfen. Den Kopplungsschritt überspringen: App-Slug und Kopplungsspeicher sind unverändert.
-4. Die Integration separat über HACS aktualisieren. Ohne HACS unter **Einrichtung → Mitgelieferte Integration installieren** die mitgelieferte Ausgabe ausdrücklich installieren und anschließend HA neu starten. Ein App-Update allein ersetzt die installierte Integration nicht. Der Dialog zeigt die installierte und die mitgelieferte Version; eine neuere installierte Version wird nicht durch eine ältere Paketversion ersetzt. Bei unbekannter oder nicht sicher vergleichbarer Version ist die Installation über die App gesperrt. Gleiche Versionsnummern mit unterschiedlichen Dateien werden gesondert angezeigt und nicht automatisch ersetzt.
-
-Eine als lokale App per ZIP installierte Ausgabe erhält keine Updates aus dem GitHub-App-Repository. Nicht einfach durch eine zweite Repository-App ersetzen: Diese hat einen anderen App-Bezeichner und übernimmt die Kopplungsdaten nicht automatisch. Für ein reines Kartenupdate die vorhandene App behalten und nur die Integration über HACS aktualisieren.
-
-Als HACS-Quelle **ckundel2008/fp400-card** verwenden; das Originalprojekt darf denselben Integrationsordner nicht parallel überschreiben.
-
-Zum Abschalten zuerst die Zusatzintegration deaktivieren, anschließend nur diese App stoppen. Die bisherigen Matter-Geräte und Fabrics bestehen weiter. Die privaten App-Daten sichern; sie enthalten die zusätzliche FP400-Kopplung.
-
-Lizenz: MIT für Integration und neue Dialog-/Installationsdateien; Basis-Image OHF Matter Server unter Apache-2.0. Hinweise in LICENSE und THIRD-PARTY.md. Unterstützung erfolgt über denjenigen, der dieses individuelle Paket bereitstellt; Upstream unterstützt die unveränderte Originalintegration.
-
-## Wechsel der lokalen App zur GitHub-App (ab 0.1.7)
-
-Die App-Daten gehören zur jeweiligen Installation. Der Wechsel erfolgt daher mit geprüfter Datenübernahme, nicht durch erneutes Koppeln.
-
-1. HA einschließlich der lokalen FP400-App sichern. Die bisherige App nicht deinstallieren.
-2. Die lokale App auf eine Version mit Migrationsmodus aktualisieren: mindestens 0.1.7, in diesem Paket 0.2.2. Vorher ihre Quelldateien sichern. Dieser Schritt erfordert einen administrativen Dateizugriff; der Erstinstallationshelfer überschreibt absichtlich keine vorhandene lokale App.
-3. In der lokalen App `migration_mode: export` einstellen, Watchdog ausschalten und neu starten. Der Export läuft vor dem Controllerstart; der Controller bleibt angehalten. Im Protokoll muss „Export vollständig geprüft“ stehen.
-4. Die lokale App stoppen und ihren automatischen Start ausschalten. Ihre Daten bleiben als Rückweg erhalten.
-5. Die Repository-App aus `https://github.com/ckundel2008/fp400-card` installieren. Vor ihrem ersten Start `migration_mode: import` setzen und die bisherige Einstellung `network_interface` übernehmen. Nur starten, wenn die lokale App gestoppt ist.
-6. Nach der Meldung „Kopplungsdaten geprüft übernommen“ und erfolgreicher Verbindung `migration_mode` auf `none` zurückstellen. Bestehenden FP400, Zonen und Live-Tracking prüfen. Nicht neu koppeln.
-7. Die Integration über HACS aus **ckundel2008/fp400-card** aktualisieren; den vorhandenen Integrationseintrag erhalten. Danach HA neu starten.
-
-Die Übertragung liegt ausschließlich lokal unter `/config/fp400-migration` (in der App `/homeassistant/fp400-migration`). Sie enthält vertrauliche Matter-Kopplungsdaten und darf nicht auf GitHub oder in Support-Anhänge gelangen. Dateirechte sind auf den Eigentümer beschränkt. Prüfsummen und Pfadprüfung schützen vor beschädigten Dateien; eine bereits gefüllte, abweichende Zielinstallation wird nicht überschrieben. Nach erfolgreicher Umstellung den Transfer zusammen mit dem Rückweg bewusst verwalten; er wird nicht automatisch gelöscht.
-
-Rückweg: Repository-App stoppen, lokale App auf `migration_mode: none` stellen und starten. Niemals beide Controller gleichzeitig starten. Ein erneut angeforderter Export überschreibt keine vorhandenen Transferdaten.
+The transfer contains confidential Matter pairing data. Do not publish it or attach it to support requests. Nothing is automatically deleted or overwritten. An existing transfer prevents another export and requires deliberate manual handling. A nonmatching populated destination is not overwritten.

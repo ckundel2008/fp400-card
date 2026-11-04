@@ -30,7 +30,7 @@ test('newer HACS integration cannot be downgraded and status performs no writes'
   assert.equal(status.bundledVersion, '1.3.0');
   assert.equal(status.availableVersion, null);
   assert.equal(status.canInstall, false);
-  await assert.rejects(installer.install(), /integration_downgrade/);
+  await assert.rejects(installer.install(), /integration_install_disabled/);
   assert.equal(await digestTree(config), before);
   assert.deepEqual(await fs.readdir(config), ['custom_components']);
 });
@@ -41,22 +41,18 @@ test('unknown installed version is honest and cannot be replaced', async t => {
   assert.equal(status.installedVersion, null);
   assert.equal(status.relation, 'unknown');
   assert.equal(status.canInstall, false);
-  await assert.rejects(installer.install(), /integration_version_unknown/);
+  await assert.rejects(installer.install(), /integration_install_disabled/);
   assert.equal(await digestTree(config), before);
 });
-test('same version with different files is distinguished from exact bundled install', async t => {
-  const { installer } = await fixture(t, '1.3.0');
-  assert.equal((await installer.status()).relation, 'different');
-  assert.equal((await installer.install()).changed, true);
-  assert.equal((await installer.status()).relation, 'same');
-});
-test('older integration can be explicitly upgraded and version ordering is numeric', async t => {
+test('same and older versions cannot be installed', async t => {
+  for (const version of ['1.3.0', '1.2.0']) {
+    const { installer, config } = await fixture(t, version);
+    const before = await digestTree(config);
+    assert.equal((await installer.status()).canInstall, false);
+    await assert.rejects(installer.install(), /integration_install_disabled/);
+    assert.equal(await digestTree(config), before);
+  }
   assert.equal(compareVersions('1.10.0', '1.3.0'), 1);
-  assert.equal(compareVersions('2.0.0-beta', '1.3.0'), null);
-  const { installer } = await fixture(t, '1.2.0');
-  assert.equal((await installer.status()).relation, 'older');
-  assert.equal((await installer.install()).changed, true);
-  assert.equal((await installer.status()).installedVersion, '1.3.0');
 });
 test('fresh status is read only and does not invent installed or available version', async t => {
   const { installer, config } = await fixture(t);
@@ -65,40 +61,6 @@ test('fresh status is read only and does not invent installed or available versi
   assert.equal(status.installedVersion, null);
   assert.equal(status.availableVersion, null);
   assert.deepEqual(await fs.readdir(config), []);
-});
-
-test('HACS update during staging is preserved and installation stops', async t => {
-  const { installer } = await fixture(t, '1.2.0');
-  const copy = fs.cp;
-  t.mock.method(fs, 'cp', async (...args) => {
-    await copy(...args);
-    await fs.writeFile(path.join(installer.target, 'manifest.json'), JSON.stringify({ version: '1.4.0' }));
-  });
-  await assert.rejects(installer.install(), /integration_changed/);
-  assert.equal((await installer.status()).installedVersion, '1.4.0');
-  assert.deepEqual(await fs.readdir(path.dirname(installer.target)), ['aqara_fp400']);
-});
-
-test('HACS update during journal creation is restored before bundled integration can commit', async t => {
-  const { installer } = await fixture(t, '1.2.0');
-  const open = fs.open;
-  let updated = false;
-  t.mock.method(fs, 'open', async (file, ...args) => {
-    if (String(file).startsWith(`${installer.journal}.`) && String(file).endsWith('.tmp')) {
-      updated = true;
-      await fs.writeFile(path.join(installer.target, 'manifest.json'), JSON.stringify({ version: '1.4.0' }));
-      await fs.writeFile(path.join(installer.target, 'hacs-update.py'), '# newer HACS release');
-    }
-    return open(file, ...args);
-  });
-  await assert.rejects(installer.install(), /integration_changed/);
-  assert.equal(updated, true);
-  assert.equal((await installer.status()).installedVersion, '1.4.0');
-  assert.equal(await fs.readFile(path.join(installer.target, 'hacs-update.py'), 'utf8'), '# newer HACS release');
-  assert.equal(await fs.readFile(path.join(installer.target, 'local.py'), 'utf8'), '# preserve');
-  assert.deepEqual(await fs.readdir(path.dirname(installer.target)), ['aqara_fp400']);
-  await assert.rejects(fs.access(installer.journal), { code: 'ENOENT' });
-  assert.equal(installer.busy, false);
 });
 
 async function serve(t, options) {

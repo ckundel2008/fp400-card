@@ -37,12 +37,12 @@ def build():
     installer = (ROOT / "install-template.sh").read_text().replace("__ARCHIVE_SHA256__", digest)
     (DIST / "fp400-installieren.sh").write_text(installer)
     for name in ("ANLEITUNG.md", "LICENSE", "THIRD-PARTY.md", "PRUEFSTAND.md"):
-        shutil.copy2(ROOT / name, DIST / name)
+        shutil.copy2(ROOT / ("docs/transition.md" if name == "ANLEITUNG.md" else name), DIST / name)
     for name in PACKAGE_FILES:
         if name.startswith("docs/"):
             (DIST / name).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(ROOT / name, DIST / name)
-    guide = (ROOT / "ANLEITUNG.md").read_text()
+    guide = (ROOT / "docs/transition.md").read_text()
     # Self-contained, printable guide; render a small controlled Markdown subset.
     # Inline escaping deliberately keeps prose/code safe in a local downloaded file.
     import re

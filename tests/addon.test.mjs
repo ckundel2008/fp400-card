@@ -28,52 +28,16 @@ async function fixture(t) {
   const installer = new Installer(config, source);
   return { root, config, source, installer };
 }
-test('installer preserves main Matter and all unrelated configuration; backup is exact', async t => {
+test('disabled installer preserves all existing files and creates nothing', async t => {
   const { config, installer } = await fixture(t);
   await fs.mkdir(installer.target, { recursive: true });
   await fs.writeFile(path.join(installer.target, 'manifest.json'), '{"version":"1.0.0"}');
-  await fs.writeFile(path.join(installer.target, 'old.py'), 'user modification');
-  await fs.mkdir(path.join(config, '.storage'));
-  const matter = JSON.stringify({ secret: 'private', devices: Array.from({ length: 32 }, (_, id) => ({ id })) });
-  await fs.writeFile(path.join(config, '.storage', 'matter'), matter);
-  await fs.writeFile(path.join(config, 'configuration.yaml'), 'unchanged');
-  const result = await installer.install();
-  const backup = result.backup.replace('/config', config);
-  assert.equal(await fs.readFile(path.join(backup, 'old.py'), 'utf8'), 'user modification');
-  assert.equal(await fs.readFile(path.join(config, '.storage', 'matter'), 'utf8'), matter);
-  assert.equal(await fs.readFile(path.join(config, 'configuration.yaml'), 'utf8'), 'unchanged');
-  assert.equal((await installer.status()).installed, true);
-  assert.equal((await installer.install()).changed, false);
-});
-test('bytecode does not cause a needless reinstall', async t => {
-  const { installer } = await fixture(t); await installer.install();
-  await fs.mkdir(path.join(installer.target, '__pycache__'));
-  await fs.writeFile(path.join(installer.target, '__pycache__', 'flow.pyc'), 'bytecode');
-  assert.equal((await installer.status()).installed, true);
-});
-test('symlink in existing integration blocks replacement without touching target', async t => {
-  const { installer, config } = await fixture(t);
-  await fs.mkdir(installer.target, { recursive: true });
-  await fs.writeFile(path.join(config, 'private'), 'secret');
-  await fs.symlink(path.join(config, 'private'), path.join(installer.target, 'link'));
-  await assert.rejects(installer.install(), /unsafe_path/);
-  assert.equal((await fs.lstat(path.join(installer.target, 'link'))).isSymbolicLink(), true);
-});
-test('symlinked config directory cannot redirect writes', async t => {
-  const { installer, config, root } = await fixture(t);
-  const outside = path.join(root, 'outside'); await fs.mkdir(outside);
-  await fs.symlink(outside, path.join(config, 'custom_components'));
-  await assert.rejects(installer.install(), /unsafe_path/);
-  assert.deepEqual(await fs.readdir(outside), []);
-});
-test('interruption between renames restores the original integration', async t => {
-  const { installer } = await fixture(t); await installer.prepare();
-  const id = '11111111-1111-4111-8111-111111111111';
-  const backup = path.join(installer.backups, id, 'aqara_fp400');
-  await fs.mkdir(backup, { recursive: true }); await fs.writeFile(path.join(backup, 'original.py'), 'original');
-  await fs.writeFile(installer.journal, JSON.stringify({ id }));
-  await installer.recover();
-  assert.equal(await fs.readFile(path.join(installer.target, 'original.py'), 'utf8'), 'original');
+  await fs.writeFile(path.join(installer.target, 'user.py'), 'preserve');
+  const before = await digestTree(config);
+  assert.equal((await installer.status()).canInstall, false);
+  await assert.rejects(installer.install(), /integration_install_disabled/);
+  assert.equal(await digestTree(config), before);
+  assert.deepEqual(await fs.readdir(config), ['custom_components']);
 });
 test('no code, invalid code and multiple QR payloads fail closed', () => {
   for (const code of [null, '', 'not a code', '123', '1'.repeat(101)]) assert.throws(() => normalizeCode(code), /invalid_code/);
@@ -166,11 +130,11 @@ test('HTTP mutations require ingress, CSRF, JSON and explicit backup confirmatio
   const state = await (await fetch(`${base}/api/state`)).json();
   assert.equal((await fetch(`${base}/api/install`, { method: 'POST', body: '{}' })).status, 403);
   const headers = { 'Content-Type': 'application/json', 'X-FP400-Token': state.csrf };
-  assert.equal((await fetch(`${base}/api/install`, { method: 'POST', headers, body: '{}' })).status, 400);
+  assert.equal((await fetch(`${base}/api/install`, { method: 'POST', headers, body: '{}' })).status, 403);
   assert.equal((await fetch(`${base}/api/install`, { method: 'POST', headers, body: '{bad' })).status, 400);
   const response = await fetch(`${base}/api/install`, { method: 'POST', headers, body: '{"backup":true}' });
-  assert.equal(response.status, 200);
-  assert.equal((await response.json()).installed, true);
+  assert.equal(response.status, 403);
+  await assert.rejects(fs.access(installer.target), { code: 'ENOENT' });
   assert.equal((await fetch(`${base}/api/pair`, { method: 'POST', headers, body: '{"code":"35325335079"}' })).status, 400);
   assert.equal((await fetch(`${base}/../private`)).status, 404);
 });

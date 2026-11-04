@@ -56,8 +56,7 @@ export function createWizard({ installer, pairer, controllerReady, appVersion = 
       let input;
       try { input = JSON.parse(body); } catch { return json(response, 400, { error: 'Ungültige Eingabe.' }); }
       if (pathname === '/api/install') {
-        if (input.backup !== true) return json(response, 400, { error: 'Bitte zuerst die vollständige HA-Sicherung bestätigen.' });
-        return json(response, 200, await installer.install());
+        return json(response, 403, { error: 'Die Integration wird ausschließlich über HACS verwaltet.' });
       }
       if (pathname === '/api/pair') {
         if (input.onlyFP400 !== true) return json(response, 400, { error: 'Bitte bestätigen, dass der Freigabecode zum FP400 gehört.' });
