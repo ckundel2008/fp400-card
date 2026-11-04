@@ -17,11 +17,11 @@
       },
       "haos": {
         "title": "Install the FP400 app",
-        "description": "First add the [app repository](https://my.home-assistant.io/redirect/supervisor_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Fckundel2008%2Ffp400-controller). Submitting installs and starts only the FP400 app. If unavailable, open the app store and install and start FP400 Controller there."
+        "description": "First add the [app repository]({repository_link}). Submitting installs and starts only the FP400 app. If unavailable, open the app store and install and start FP400 Controller there."
       },
       "docker": {
         "title": "Linux / Docker",
-        "description": "Start FP400 Controller on the same Linux host with host networking using the [Compose instructions](https://github.com/ckundel2008/fp400-controller). Home Assistant must reach ws://127.0.0.1:5581/ws. Then continue."
+        "description": "Start FP400 Controller on the same Linux host with host networking using the [Compose instructions]({compose_link}). Home Assistant must reach {controller_url}. Then continue."
       },
       "select_device": {
         "title": "Select FP400",
@@ -57,7 +57,7 @@
       "fp400_not_paired": "The additional controller has no FP400 yet. Start guided setup.",
       "fp400_mismatch": "The FP400 on the additional controller cannot be matched unambiguously to your existing Matter device. Check that you shared the same FP400. Do not reset it.",
       "fp400_unavailable": "The FP400 pairing is stored, but the sensor is not reachable yet. Wait a minute and check the FP400 Controller app. Do not pair or reset the sensor again.",
-      "invalid_controller_url": "Use ws://127.0.0.1:5581/ws or leave empty.",
+      "invalid_controller_url": "Use the local controller address or leave empty.",
       "unsupported_controller": "Controller protocol is incompatible or sharing failed. Check app and Matter versions; continue manually in the FP400 app.",
       "controller_not_empty": "The additional controller already contains a device. Nothing was replaced or removed. Check its serial and app.",
       "pairing_uncertain": "Pairing outcome is uncertain. Do not pair again; check the app and device status. Nothing was removed.",
@@ -97,11 +97,11 @@
       },
       "haos": {
         "title": "Install the FP400 app",
-        "description": "First add the [app repository](https://my.home-assistant.io/redirect/supervisor_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Fckundel2008%2Ffp400-controller). Submitting installs and starts only the FP400 app. If unavailable, open the app store and install and start FP400 Controller there."
+        "description": "First add the [app repository]({repository_link}). Submitting installs and starts only the FP400 app. If unavailable, open the app store and install and start FP400 Controller there."
       },
       "docker": {
         "title": "Linux / Docker",
-        "description": "Start FP400 Controller on the same Linux host with host networking using the [Compose instructions](https://github.com/ckundel2008/fp400-controller). Home Assistant must reach ws://127.0.0.1:5581/ws. Then continue."
+        "description": "Start FP400 Controller on the same Linux host with host networking using the [Compose instructions]({compose_link}). Home Assistant must reach {controller_url}. Then continue."
       },
       "select_device": {
         "title": "Select FP400",
@@ -120,7 +120,7 @@
       },
       "status": {
         "title": "Controller status",
-        "description": "Availability: {availability} · Fabric ID: {fabric} · API schema: {schema} · Matter SDK: {sdk} · Compatibility: {compatibility}. The app version is not exposed by this interface. [Check the app and updates](https://github.com/ckundel2008/fp400-controller). Status does not prove full operation."
+        "description": "Availability: {availability} · Fabric ID: {fabric} · API schema: {schema} · Matter SDK: {sdk} · Compatibility: {compatibility}. The app version is not exposed by this interface. [Check the app and updates]({repository_link}). Status does not prove full operation."
       },
       "recover": {
         "title": "Check uncertain pairing",
@@ -135,7 +135,7 @@
       }
     },
     "error": {
-      "invalid_controller_url": "Use ws://127.0.0.1:5581/ws or leave empty.",
+      "invalid_controller_url": "Use the local controller address or leave empty.",
       "cannot_connect": "The FP400 Controller app is not reachable. Start it, wait a minute and try again.",
       "matter_not_loaded": "The existing Matter integration is not ready. Wait until your existing Matter devices are available, then try again.",
       "fp400_not_in_matter": "No FP400 was found in the existing Matter integration. Add it there first.",

@@ -21,6 +21,14 @@ jobs:
       - run: python tests/test_guided_setup.py
       - run: python -m compileall -q custom_components
       - run: git diff --exit-code -- custom_components/aqara_fp400/www
+      - uses: actions/upload-artifact@v4
+        if: startsWith(github.ref, 'refs/heads/development/')
+        with:
+          name: FP400-Integration-Beta
+          path: |
+            dist/FP400-Integration-Beta.zip
+            dist/SHA256SUMS.json
+          if-no-files-found: error
   hacs:
     runs-on: ubuntu-latest
     steps:

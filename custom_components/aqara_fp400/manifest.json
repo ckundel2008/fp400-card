@@ -4,7 +4,8 @@
   "after_dependencies": [
     "http",
     "frontend",
-    "lovelace"
+    "lovelace",
+    "hassio"
   ],
   "codeowners": [
     "@ckundel2008"

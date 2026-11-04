@@ -23,6 +23,8 @@ from .separate_controller import (
 )
 
 DEFAULT_CONTROLLER_URL = "ws://127.0.0.1:5581/ws"
+REPOSITORY_LINK = "https://github.com/ckundel2008/fp400-controller"
+REPOSITORY_ADD_LINK = "https://my.home-assistant.io/redirect/supervisor_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Fckundel2008%2Ffp400-controller"
 CONF_USE_SECONDARY_CONTROLLER = "use_secondary_controller"
 
 
@@ -119,13 +121,15 @@ class GuidedSetup:
     async def async_step_docker(self, user_input=None):
         if user_input is not None:
             return await self.async_step_select_device()
-        return self.async_show_form(step_id="docker")
+        return self.async_show_form(step_id="docker", description_placeholders={
+            "compose_link": REPOSITORY_LINK, "controller_url": DEFAULT_CONTROLLER_URL})
 
     async def async_step_haos(self, user_input=None):
         if user_input is not None:
             self._install_task = self.hass.async_create_task(async_install_app(self.hass))
             return await self.async_step_install_progress()
-        return self.async_show_form(step_id="haos")
+        return self.async_show_form(step_id="haos", description_placeholders={
+            "repository_link": REPOSITORY_ADD_LINK})
 
     async def async_step_install_progress(self, user_input=None):
         if not self._install_task.done():
@@ -138,7 +142,8 @@ class GuidedSetup:
     async def async_step_install_result(self, user_input=None):
         if self._install_result == "success":
             return await self.async_step_select_device()
-        return self.async_show_form(step_id="haos", errors={"base": self._install_result})
+        return self.async_show_form(step_id="haos", errors={"base": self._install_result},
+                                    description_placeholders={"repository_link": REPOSITORY_ADD_LINK})
 
     async def async_step_select_device(self, user_input=None):
         if not self.hass.config_entries.async_loaded_entries("matter"):
@@ -224,6 +229,7 @@ class FP400OptionsFlow(GuidedSetup, OptionsFlow):
         if user_input is not None:
             return await self.async_step_init()
         status = await async_status(self.hass)
+        status["repository_link"] = REPOSITORY_LINK
         language = getattr(getattr(self.hass, "config", None), "language", "en")
         if language.startswith("de"):
             labels = {"available": "erreichbar", "unavailable": "nicht erreichbar",

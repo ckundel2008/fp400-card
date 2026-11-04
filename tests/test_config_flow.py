@@ -6,7 +6,9 @@ device matching code are imported from the distributable integration.
 
 import asyncio
 import importlib
+import json
 from pathlib import Path
+from string import Formatter
 import sys
 import types
 import unittest
@@ -340,6 +342,25 @@ class FlowTests(unittest.IsolatedAsyncioTestCase):
             result = await flow.async_step_init({"show_status": True})
         self.assertEqual(result["step_id"], "status")
         self.assertEqual(result["description_placeholders"]["compatibility"], "unknown")
+
+    async def test_link_placeholders_are_supplied_on_every_form_path(self):
+        flow = module.FP400OptionsFlow()
+        flow.hass = self.hass
+        flow.config_entry = types.SimpleNamespace(data={}, options={})
+        status = {"availability": "unknown", "fabric": "unknown", "schema": "unknown",
+                  "sdk": "unknown", "compatibility": "unknown"}
+        self.flow._install_result = "app_install_failed"
+        with patch.object(module, "async_status", AsyncMock(return_value=status)):
+            forms = [await self.flow.async_step_docker(), await self.flow.async_step_haos(),
+                     await self.flow.async_step_install_result(), await flow.async_step_status()]
+        for filename in ("strings.json", "translations/en.json", "translations/de.json"):
+            strings = json.loads((Path(module.__file__).parent / filename).read_text())
+            for form in forms:
+                step = form["step_id"]
+                section = "options" if step == "status" else "config"
+                description = strings[section]["step"][step]["description"]
+                fields = {field for _, field, _, _ in Formatter().parse(description) if field}
+                self.assertTrue(fields <= form["description_placeholders"].keys(), (filename, step))
 
 
 if __name__ == "__main__":
