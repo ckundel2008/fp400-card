@@ -20,6 +20,15 @@ jobs:
       - run: python tests/test_zone_names.py
       - run: python -m compileall -q custom_components
       - run: git diff --exit-code -- fp400_setup/integration
+      - uses: actions/upload-artifact@v4
+        if: startsWith(github.ref, 'refs/heads/development/')
+        with:
+          name: FP400-Legacy-Transition-Beta
+          path: |
+            dist/FP400-Startpaket.zip
+            dist/START-HIER.html
+            dist/SHA256SUMS.json
+          if-no-files-found: error
   hacs:
     runs-on: ubuntu-latest
     steps:
