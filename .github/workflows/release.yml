@@ -1,19 +1,10 @@
-name: Publish release
+name: Build isolated setup beta
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths: [.github/workflows/release.yml, custom_components/aqara_fp400/manifest.json]
-
 permissions:
   contents: read
-
-concurrency:
-  group: fp400-release
-  cancel-in-progress: false
-
 jobs:
-  validate:
+  beta:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -28,45 +19,11 @@ jobs:
       - run: python tests/test_config_flow.py
       - run: python tests/test_node_updates.py
       - run: python tests/test_zone_names.py
-      - run: git diff --exit-code -- fp400_setup/integration
-      - uses: hacs/action@main
-        with:
-          category: integration
-      - uses: home-assistant/actions/hassfest@master
+      - run: python tests/test_guided_setup.py
       - uses: actions/upload-artifact@v4
         with:
-          name: release-package
+          name: fp400-integration-beta
           path: |
-            dist/FP400-Startpaket.zip
-            dist/START-HIER.html
+            dist/FP400-Integration-Beta.zip
             dist/SHA256SUMS.json
           if-no-files-found: error
-  publish:
-    needs: validate
-    if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with:
-          name: release-package
-          path: dist
-      - name: Publish or promote release without replacing assets
-        env:
-          GH_TOKEN: ${{ github.token }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          version=$(python3 -c 'import json; print(json.load(open("custom_components/aqara_fp400/manifest.json"))["version"])')
-          tag="v${version}"
-          if gh release view "$tag" >/dev/null 2>&1; then
-            gh release edit "$tag" --prerelease=false --latest --notes-file docs/release-notes.md
-            echo "Release $tag promoted; existing tag and assets unchanged."
-            exit 0
-          fi
-          gh release create "$tag" --target "$GITHUB_SHA" --latest \
-            --title "FP400 ${version} – Gerader Raum und unabhängige Sensorausrichtung" \
-            --notes-file docs/release-notes.md \
-            dist/FP400-Startpaket.zip dist/START-HIER.html dist/SHA256SUMS.json

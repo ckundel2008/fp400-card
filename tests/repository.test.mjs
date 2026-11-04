@@ -143,12 +143,10 @@ test('forget is disabled in preview and missing device cannot call service', asy
   assert.equal(await card._runService('remove_target', { target_id: 1 }), false);
 });
 
-test('HACS integration and app-bundled integration are identical', async () => {
+test('integration retains its identity and brand without a competing app installer', async () => {
   const canonical = 'custom_components/aqara_fp400';
-  const bundled = 'fp400_setup/integration/aqara_fp400';
-  const names = await files(canonical);
-  assert.deepEqual(names, await files(bundled));
-  for (const name of names) assert.deepEqual(await fs.readFile(path.join(canonical, name)), await fs.readFile(path.join(bundled, name)), name);
+  await assert.rejects(fs.access('fp400_setup'));
+  await assert.rejects(fs.access('repository.yaml'));
   const manifest = JSON.parse(await fs.readFile(`${canonical}/manifest.json`));
   assert.equal(manifest.domain, 'aqara_fp400');
   assert.equal(manifest.documentation, 'https://github.com/ckundel2008/fp400-card');

@@ -35,6 +35,16 @@ stub("homeassistant.core").callback = lambda callback: callback
 stub("homeassistant.components.matter.helpers").get_matter = lambda hass: hass.matter
 stub("homeassistant.helpers.aiohttp_client").async_get_clientsession = lambda hass: object()
 stub("homeassistant.helpers.event").async_call_later = lambda *args: None
+class Store:
+    def __init__(self, hass, version, key):
+        self.hass, self.key = hass, key
+        if not hasattr(hass, "storage"):
+            hass.storage = {}
+    async def async_load(self):
+        return self.hass.storage.get(self.key)
+    async def async_save(self, value):
+        self.hass.storage[self.key] = value
+stub("homeassistant.helpers.storage").Store = Store
 stub("matter_server.client").MatterClient = object
 
 
@@ -54,6 +64,12 @@ class Flow:
     def async_create_entry(self, **kwargs):
         return {"type": "create_entry", **kwargs}
 
+    def async_show_progress(self, **kwargs):
+        return {"type": "progress", **kwargs}
+
+    def async_show_progress_done(self, **kwargs):
+        return {"type": "progress_done", **kwargs}
+
 
 entries_module = stub("homeassistant.config_entries")
 entries_module.ConfigFlow = Flow
@@ -70,6 +86,8 @@ class OptionalKey:
 vol = stub("voluptuous")
 vol.Schema = lambda schema: schema
 vol.Optional = OptionalKey
+vol.Required = OptionalKey
+vol.In = lambda choices: choices
 
 package = stub("aqara_fp400")
 package.__path__ = [str(Path(__file__).resolve().parents[1] / "custom_components/aqara_fp400")]
@@ -115,7 +133,7 @@ class FlowTests(unittest.IsolatedAsyncioTestCase):
             result = await self.flow.async_step_user()
         self.assertEqual(result["type"], "form")
         self.assertEqual(result["errors"], {})
-        self.assertNotIn("data_schema", result)
+        self.assertEqual(next(iter(result["data_schema"])).key, "guided_setup")
         connect.assert_not_called()
 
     async def test_success_uses_secondary_controller_and_releases_probe_connection(self):
@@ -159,7 +177,7 @@ class FlowTests(unittest.IsolatedAsyncioTestCase):
             with patch.object(module, "connect_controller", new_callable=AsyncMock,
                               return_value=(client, listener)):
                 result = await self.flow.async_step_user({})
-            self.assertEqual(result["errors"], {"base": "fp400_not_paired"})
+            self.assertEqual(result["errors"], {"base": "fp400_not_paired" if not nodes else "controller_not_empty"})
             self.assertTrue(client.disconnected)
             self.assertTrue(listener.cancelled())
 
@@ -262,6 +280,66 @@ class FlowTests(unittest.IsolatedAsyncioTestCase):
             result = await flow.async_step_init({"use_secondary_controller": True})
         self.assertEqual(result["data"], {"controller_url": module.DEFAULT_CONTROLLER_URL})
         self.assertTrue(client.disconnected)
+
+    async def test_guided_docker_selection_and_explicit_confirmation(self):
+        self.hass.async_create_task = asyncio.create_task
+        with patch.object(module, "async_validate_controller", AsyncMock(return_value="cannot_connect")):
+            self.assertEqual((await self.flow.async_step_user({"guided_setup": True}))["step_id"], "guided")
+        self.assertEqual((await self.flow.async_step_guided({"platform": "docker"}))["step_id"], "docker")
+        self.assertEqual((await self.flow.async_step_docker({}))["step_id"], "select_device")
+        self.assertEqual((await self.flow.async_step_select_device({"node": "32"}))["step_id"], "confirm_pair")
+        with patch.object(module, "async_commission", AsyncMock(return_value="success")) as commission:
+            result = await self.flow.async_step_confirm_pair({})
+            self.assertEqual(result["type"], "progress")
+            await self.flow._commission_task
+            self.assertEqual((await self.flow.async_step_pair_progress())["next_step_id"], "pair_result")
+            self.assertEqual((await self.flow.async_step_pair_result())["step_id"], "pair_result")
+            self.assertEqual((await self.flow.async_step_pair_result({}))["data"], {"controller_url": module.DEFAULT_CONTROLLER_URL})
+            commission.assert_awaited_once()
+
+    async def test_guided_reuses_existing_without_install_or_pair(self):
+        client, listener = await self.connection([node(1)])
+        with patch.object(module, "connect_controller", AsyncMock(return_value=(client, listener))), \
+             patch.object(module, "async_commission", AsyncMock()) as commission, \
+             patch.object(module, "async_install_app", AsyncMock()) as install:
+            result = await self.flow.async_step_user({"guided_setup": True})
+        self.assertEqual(result["step_id"], "pair_result")
+        commission.assert_not_awaited()
+        install.assert_not_awaited()
+
+    async def test_reuse_rejects_extra_controller_nodes(self):
+        for nodes in ([node(1), node(2, vendor=123)], [node(1), node(2, serial="other")]):
+            client, listener = await self.connection(nodes)
+            with patch.object(module, "connect_controller", AsyncMock(return_value=(client, listener))):
+                self.assertEqual(await module.async_validate_controller(self.hass, module.DEFAULT_CONTROLLER_URL), "controller_not_empty")
+
+    async def test_pending_guided_flow_never_probes_or_installs(self):
+        self.hass.storage = {"aqara_fp400_commission": {"uncertain": True, "target": "hash"}}
+        with patch.object(module, "connect_controller", AsyncMock()) as connect, \
+             patch.object(module, "async_install_app", AsyncMock()) as install:
+            result = await self.flow.async_step_user({"guided_setup": True})
+        self.assertEqual(result["step_id"], "recover")
+        connect.assert_not_awaited()
+        install.assert_not_awaited()
+
+    async def test_haos_install_requires_confirmation(self):
+        self.hass.async_create_task = asyncio.create_task
+        with patch.object(module, "async_install_app", AsyncMock(return_value="success")) as install:
+            self.assertEqual((await self.flow.async_step_guided({"platform": "haos"}))["step_id"], "haos")
+            install.assert_not_called()
+            self.assertEqual((await self.flow.async_step_haos({}))["type"], "progress")
+            await self.flow._install_task
+            self.assertEqual((await self.flow.async_step_install_progress())["next_step_id"], "install_result")
+            self.assertEqual((await self.flow.async_step_install_result())["step_id"], "select_device")
+
+    async def test_options_status_is_read_only(self):
+        flow = module.FP400OptionsFlow()
+        flow.hass = self.hass
+        flow.config_entry = types.SimpleNamespace(data={}, options={})
+        with patch.object(module, "async_status", AsyncMock(return_value={"compatibility": "unknown"})):
+            result = await flow.async_step_init({"show_status": True})
+        self.assertEqual(result["step_id"], "status")
+        self.assertEqual(result["description_placeholders"]["compatibility"], "unknown")
 
 
 if __name__ == "__main__":

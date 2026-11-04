@@ -18,8 +18,9 @@ jobs:
       - run: python tests/test_config_flow.py
       - run: python tests/test_node_updates.py
       - run: python tests/test_zone_names.py
+      - run: python tests/test_guided_setup.py
       - run: python -m compileall -q custom_components
-      - run: git diff --exit-code -- fp400_setup/integration
+      - run: git diff --exit-code -- custom_components/aqara_fp400/www
   hacs:
     runs-on: ubuntu-latest
     steps:

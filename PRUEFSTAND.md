@@ -1,4 +1,20 @@
-# Prüfstand – Integration 1.4.1 / FP400 Controller 0.2.2
+# Prüfstand – isolierte Einrichtung 1.5.0b1 / Controller 0.3.0-beta.1
+
+Stand 04.11.2026. Die stabile Installation wurde nicht umgestellt. Der folgende historische Prüfstand gehört zur veröffentlichten 1.4.1; er ist keine Abnahme des neuen Einrichtungswegs.
+
+## Neue Einrichtung: technischer Beta-Stand
+
+- Integration und Controller getrennt. Keine installierbare HA-App oder zweite Integrationskopie im HACS-/Marketplace-Repository. Neuer Controller ohne Installer und mit Linux-Docker-Betrieb ohne Supervisor.
+- Geführte Wiederverwendung, HA-OS-Appinstallation, Docker-Einrichtung, ausdrückliche Kopplung, Statusanzeige und persistente Sperre unklarer Kopplungen implementiert. Recovery verlangt erst einen beobachteten gestoppten Controller und anschließend einen leeren, kompatiblen Controller; kein automatisches Wiederholen.
+- Automatisierte Tests verwenden HA-/Transport-Stubs. Gegencheck gleicht Supervisor-Aufrufe mit Core 2026.9 und aiohasupervisor sowie Commissioning-Parameter mit dem gepinnten Matter.js-Server 1.5.2 ab. Dabei gefundene API- und Wiederverwendungsfehler wurden korrigiert.
+- Frischer Gesamtstand: 104 JavaScript-Tests und 64 Python-Tests bestanden (Einrichtungsdialog 22, Guided Setup 14, Knotenaktualisierungen 11, Zonennamen 17). Der CI-Aufruf führt die 14 Guided-Tests tatsächlich aus; der fehlende Test-Einstiegspunkt wurde im Gegencheck erkannt und ergänzt. Syntaxprüfung mit Python 3.13 bestanden.
+- Versionsübergreifender Dateitest: bisherige Exportimplementierung → neue Importimplementierung erhält binäre Beispieldaten und die alte Quelle. Das ist keine Prüfung realer Matter-Schlüssel oder eines echten Gerätewechsels.
+- Neuer Controller: 28 Node-Tests bestanden. [CI-Lauf 41808314322](https://github.com/ckundel2008/fp400-controller/actions/runs/41808314322) erfolgreich: AMD64- und ARM64-Images gebaut; AMD64-Docker-Test mit leerem Controller, Healthcheck, API-Schema und Neustart mit persistentem Volume bestanden. Kein Registry-Image veröffentlicht; Compose baut lokal aus der Quelle.
+- Übergangsausgabe 0.2.3-beta.1: 143 Node-Tests seriell und 44 Python-Tests unter 3.13 bestanden. Ein paralleler Lauf zeigte einen nicht reproduzierten Karten-Testfehler; kein Wechsel auf echte Controllerdaten erfolgt.
+
+**Noch offen und Voraussetzung für die breite Freigabe:** HA-OS-Neuinstallation mit echtem Supervisor, neue zusätzliche FP400-Kopplung, realer Quellenwechsel samt Neustart und Rückweg sowie Browser-Abnahme des neuen Dialogs. ARM64 ist ein Image-Build, kein ARM64-Hardwaretest. Der Docker-Smoke-Test hat keine realen Sensoren. Die normale HACS-Version wird durch diesen Entwicklungsstand nicht automatisch ersetzt.
+
+## Historischer Stand: Integration 1.4.1 / FP400 Controller 0.2.2
 
 Stand: 25.10.2026. Diese Übersicht trennt automatisierte Prüfungen, Browserprüfung und reale Hardwaretests. Ein bestandener älterer Hardwaretest ist keine Abnahme neuer Funktionen.
 

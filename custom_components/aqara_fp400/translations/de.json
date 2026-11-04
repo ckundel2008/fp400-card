@@ -2,22 +2,80 @@
   "config": {
     "step": {
       "user": {
-        "title": "FP400-Zusatzcontroller verbinden",
-        "description": "Öffne zuerst die App **FP400 Controller** und schließe dort die zusätzliche Kopplung ab. Dein FP400 muss außerdem weiterhin in der bisherigen Matter-Integration von Home Assistant vorhanden sein. Mit **Absenden** werden beide Verbindungen geprüft und derselbe FP400 anhand seiner Seriennummer zugeordnet. Dein bisheriger Matter-Server und die anderen Geräte werden nicht verändert."
+        "title": "FP400 einrichten",
+        "description": "Ist der Zusatzcontroller bereits eingerichtet, direkt fortfahren. Für Installation und zusätzliche Verbindung die geführte Einrichtung auswählen. Der FP400 muss bereits in Matter vorhanden sein.",
+        "data": {
+          "guided_setup": "Geführte Einrichtung starten"
+        }
+      },
+      "guided": {
+        "title": "Geführte Einrichtung",
+        "description": "Wähle die Installationsart. Der Controller unterstützt derzeit einen FP400. Ein vorhandener Controller wird vor der Kopplung geprüft.",
+        "data": {
+          "platform": "Installation"
+        }
+      },
+      "haos": {
+        "title": "FP400-App installieren",
+        "description": "Füge zuerst das [App-Repository](https://my.home-assistant.io/redirect/supervisor_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Fckundel2008%2Ffp400-controller) hinzu. Mit Absenden wird ausschließlich die FP400-App installiert und gestartet. Falls dies nicht möglich ist: öffne den App-Store und installiere und starte FP400 Controller dort."
+      },
+      "docker": {
+        "title": "Linux / Docker",
+        "description": "Starte den FP400 Controller auf demselben Linux-Host mit Host-Netzwerk gemäß [Compose-Anleitung](https://github.com/ckundel2008/fp400-controller). Home Assistant muss ws://127.0.0.1:5581/ws erreichen können. Anschließend fortfahren."
+      },
+      "select_device": {
+        "title": "FP400 auswählen",
+        "description": "Wähle den bereits in Matter eingerichteten FP400 anhand seiner Seriennummer.",
+        "data": {
+          "node": "FP400"
+        }
+      },
+      "confirm_pair": {
+        "title": "Zusätzlich verbinden",
+        "description": "Nur nach Bestätigung wird ein Freigabefenster für den ausgewählten FP400 geöffnet und dieser mit dem leeren Zusatzcontroller verbunden. Bestehende Verbindungen bleiben erhalten."
+      },
+      "pair_result": {
+        "title": "FP400 verbunden",
+        "description": "Der FP400 wurde anhand seiner Seriennummer bestätigt. Nach Abschluss kannst du die FP400-Karte im Dashboard hinzufügen."
+      },
+      "recover": {
+        "title": "Unklaren Verbindungsversuch prüfen",
+        "description": "Prüfe zuerst, ob der FP400 bereits in der App verbunden ist. Andernfalls stoppe nur den FP400 Controller vollständig und bestätige dies hier. Andere Matter-Server nicht stoppen. Der lokale Port wird geprüft.",
+        "data": {
+          "action": "Weiteres Vorgehen"
+        }
+      },
+      "recover_started": {
+        "title": "Controller wieder starten",
+        "description": "Starte jetzt den FP400 Controller. Erst nach Bestätigung und erneuter Prüfung eines leeren, kompatiblen Controllers wird ein weiterer Versuch freigegeben. Das löst noch keine Kopplung aus."
       }
     },
     "error": {
       "cannot_connect": "Die App FP400 Controller ist nicht erreichbar. Starte sie, warte eine Minute und versuche es erneut.",
       "matter_not_loaded": "Die bisherige Matter-Integration ist noch nicht bereit. Warte, bis deine bisherigen Matter-Geräte erreichbar sind, und versuche es erneut.",
       "fp400_not_in_matter": "In der bisherigen Matter-Integration wurde kein FP400 gefunden. Füge ihn zuerst dort hinzu. Deine anderen Geräte bleiben bestehen.",
-      "fp400_not_paired": "Im Zusatzcontroller ist noch kein FP400 vorhanden. Schließe zuerst die Kopplung in der App FP400 Controller ab und sende diesen Dialog danach erneut ab.",
+      "fp400_not_paired": "Der Zusatzcontroller enthält noch keinen FP400. Starte die geführte Einrichtung.",
       "fp400_mismatch": "Der FP400 im Zusatzcontroller lässt sich deinem bisherigen Matter-Gerät nicht eindeutig zuordnen. Prüfe, ob du denselben FP400 geteilt hast. Setze ihn nicht zurück.",
       "fp400_unavailable": "Die FP400-Kopplung ist gespeichert, der Sensor aber noch nicht erreichbar. Warte eine Minute und prüfe die App FP400 Controller. Kopple den Sensor nicht erneut und setze ihn nicht zurück.",
-      "invalid_controller_url": "Verwende ws://127.0.0.1:5581/ws oder lasse das Feld leer."
+      "invalid_controller_url": "Verwende ws://127.0.0.1:5581/ws oder lasse das Feld leer.",
+      "unsupported_controller": "Controller-Protokoll nicht kompatibel oder Freigabe nicht möglich. App-Version und Matter prüfen; in der FP400-App manuell fortfahren.",
+      "controller_not_empty": "Der Zusatzcontroller enthält bereits ein Gerät. Nichts wurde ersetzt oder entfernt. Prüfe die Seriennummer und die App.",
+      "pairing_uncertain": "Kopplungsausgang unklar. Nicht erneut koppeln: App und Gerätestatus prüfen. Es wurde nichts entfernt.",
+      "app_not_found": "App nicht gefunden. Repository hinzufügen und FP400 Controller im App-Store installieren und starten.",
+      "app_install_failed": "Installation oder Start fehlgeschlagen. FP400 Controller im App-Store prüfen, installieren und starten.",
+      "invalid_code": "Freigabecode ungültig.",
+      "wrong_device": "Das gefundene Gerät ist kein FP400.",
+      "ambiguous_device": "Mehrere Geräte passen zur Freigabe. Es wurde nicht gekoppelt.",
+      "not_discovered": "Der FP400 wurde nicht gefunden. Netzwerk und Erreichbarkeit prüfen.",
+      "controller_still_running": "Port 5581 ist noch erreichbar. Stoppe den FP400 Controller vollständig und prüfe erneut."
     },
     "abort": {
       "matter_not_loaded": "Die bisherige Matter-Integration muss zuerst eingerichtet und erreichbar sein.",
       "single_instance_allowed": "Die Integration ist bereits eingerichtet. Öffne zum Ändern ihre Optionen."
+    },
+    "progress": {
+      "pair": "FP400 wird verbunden …",
+      "install": "FP400-App wird installiert und gestartet …"
     }
   },
   "options": {
@@ -26,8 +84,55 @@
         "title": "Verbindung zum FP400",
         "description": "Lasse den Schalter eingeschaltet, um die App FP400 Controller zu verwenden. Deine bisherige Matter-Verbindung und die anderen Geräte bleiben erhalten. Ausschalten bedeutet Rückkehr zum Hauptserver; dort können Zonen und Live-Positionen wegen seiner Herstellerkennung eingeschränkt sein.",
         "data": {
-          "use_secondary_controller": "Zusätzlichen FP400-Controller verwenden (empfohlen)"
+          "use_secondary_controller": "Zusätzlichen FP400-Controller verwenden (empfohlen)",
+          "guided_setup": "Geführte Einrichtung starten",
+          "show_status": "Status anzeigen"
         }
+      },
+      "guided": {
+        "title": "Geführte Einrichtung",
+        "description": "Wähle die Installationsart. Der Controller unterstützt derzeit einen FP400. Ein vorhandener Controller wird vor der Kopplung geprüft.",
+        "data": {
+          "platform": "Installation"
+        }
+      },
+      "haos": {
+        "title": "FP400-App installieren",
+        "description": "Füge zuerst das [App-Repository](https://my.home-assistant.io/redirect/supervisor_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Fckundel2008%2Ffp400-controller) hinzu. Mit Absenden wird ausschließlich die FP400-App installiert und gestartet. Falls dies nicht möglich ist: öffne den App-Store und installiere und starte FP400 Controller dort."
+      },
+      "docker": {
+        "title": "Linux / Docker",
+        "description": "Starte den FP400 Controller auf demselben Linux-Host mit Host-Netzwerk gemäß [Compose-Anleitung](https://github.com/ckundel2008/fp400-controller). Home Assistant muss ws://127.0.0.1:5581/ws erreichen können. Anschließend fortfahren."
+      },
+      "select_device": {
+        "title": "FP400 auswählen",
+        "description": "Wähle den bereits in Matter eingerichteten FP400 anhand seiner Seriennummer.",
+        "data": {
+          "node": "FP400"
+        }
+      },
+      "confirm_pair": {
+        "title": "Zusätzlich verbinden",
+        "description": "Nur nach Bestätigung wird ein Freigabefenster für den ausgewählten FP400 geöffnet und dieser mit dem leeren Zusatzcontroller verbunden. Bestehende Verbindungen bleiben erhalten."
+      },
+      "pair_result": {
+        "title": "FP400 verbunden",
+        "description": "Der FP400 wurde anhand seiner Seriennummer bestätigt. Nach Abschluss kannst du die FP400-Karte im Dashboard hinzufügen."
+      },
+      "status": {
+        "title": "Controller-Status",
+        "description": "Erreichbarkeit: {availability} · Fabric-ID: {fabric} · API-Schema: {schema} · Matter-SDK: {sdk} · Kompatibilität: {compatibility}. Die App-Version ist über diese Schnittstelle nicht verfügbar. [App und Updates prüfen](https://github.com/ckundel2008/fp400-controller). Der Status prüft keine vollständige Funktionsfähigkeit."
+      },
+      "recover": {
+        "title": "Unklaren Verbindungsversuch prüfen",
+        "description": "Prüfe zuerst, ob der FP400 bereits in der App verbunden ist. Andernfalls stoppe nur den FP400 Controller vollständig und bestätige dies hier. Andere Matter-Server nicht stoppen. Der lokale Port wird geprüft.",
+        "data": {
+          "action": "Weiteres Vorgehen"
+        }
+      },
+      "recover_started": {
+        "title": "Controller wieder starten",
+        "description": "Starte jetzt den FP400 Controller. Erst nach Bestätigung und erneuter Prüfung eines leeren, kompatiblen Controllers wird ein weiterer Versuch freigegeben. Das löst noch keine Kopplung aus."
       }
     },
     "error": {
@@ -37,7 +142,21 @@
       "fp400_not_in_matter": "In der bisherigen Matter-Integration wurde kein FP400 gefunden. Füge ihn zuerst dort hinzu.",
       "fp400_not_paired": "Schließe zuerst die zusätzliche FP400-Kopplung in der App FP400 Controller ab.",
       "fp400_unavailable": "Die Kopplung ist gespeichert, der FP400 aber momentan nicht erreichbar. Warte und prüfe die App FP400 Controller. Nicht erneut koppeln oder zurücksetzen.",
-      "fp400_mismatch": "Der zusätzliche FP400 lässt sich deinem bisherigen Gerät nicht eindeutig zuordnen. Teile denselben FP400 und setze ihn nicht zurück."
+      "fp400_mismatch": "Der zusätzliche FP400 lässt sich deinem bisherigen Gerät nicht eindeutig zuordnen. Teile denselben FP400 und setze ihn nicht zurück.",
+      "unsupported_controller": "Controller-Protokoll nicht kompatibel oder Freigabe nicht möglich. App-Version und Matter prüfen; in der FP400-App manuell fortfahren.",
+      "controller_not_empty": "Der Zusatzcontroller enthält bereits ein Gerät. Nichts wurde ersetzt oder entfernt. Prüfe die Seriennummer und die App.",
+      "pairing_uncertain": "Kopplungsausgang unklar. Nicht erneut koppeln: App und Gerätestatus prüfen. Es wurde nichts entfernt.",
+      "app_not_found": "App nicht gefunden. Repository hinzufügen und FP400 Controller im App-Store installieren und starten.",
+      "app_install_failed": "Installation oder Start fehlgeschlagen. FP400 Controller im App-Store prüfen, installieren und starten.",
+      "invalid_code": "Freigabecode ungültig.",
+      "wrong_device": "Das gefundene Gerät ist kein FP400.",
+      "ambiguous_device": "Mehrere Geräte passen zur Freigabe. Es wurde nicht gekoppelt.",
+      "not_discovered": "Der FP400 wurde nicht gefunden. Netzwerk und Erreichbarkeit prüfen.",
+      "controller_still_running": "Port 5581 ist noch erreichbar. Stoppe den FP400 Controller vollständig und prüfe erneut."
+    },
+    "progress": {
+      "pair": "FP400 wird verbunden …",
+      "install": "FP400-App wird installiert und gestartet …"
     }
   },
   "entity": {

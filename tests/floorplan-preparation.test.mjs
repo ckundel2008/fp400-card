@@ -10,12 +10,12 @@ function context(stale=false){
   const ctx={HTMLElement:class {attachShadow(){return this.shadowRoot={};}},window:{},customElements:{get:n=>registry.get(n),define(n,c){assert.ok(!registry.has(n),`duplicate ${n}`);registry.set(n,c);}},document:{createElement:n=>new (registry.get(n))()}};
   return {ctx,registry};
 }
-test('release resource is reproducible and identical in HACS and bundled app',async()=>{
+test('integration resource is reproducible without bundling an app',async()=>{
   const canonical=await fs.readFile('frontend/aqara-fp400-zone-card.js','utf8');
   assert.ok(resource.startsWith(canonical));assert.doesNotMatch(resource,/^import /m);
   execFileSync('python3',['tools/build_frontend.py']);
   assert.equal(await fs.readFile('custom_components/aqara_fp400/www/aqara-fp400-zone-card.js','utf8'),resource);
-  assert.equal(await fs.readFile('fp400_setup/integration/aqara_fp400/www/aqara-fp400-zone-card.js','utf8'),resource);
+  await assert.rejects(fs.access('fp400_setup'));
 });
 test('one resource offers two public cards with independent visual editors and legacy aliases',()=>{
   const {ctx,registry}=context();vm.runInNewContext(resource,ctx);

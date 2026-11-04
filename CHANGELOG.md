@@ -1,3 +1,12 @@
+# 1.5.0b1 – getrennte Einrichtungs-Beta, 04.11.2026
+
+- Integration bleibt unter `aqara_fp400` und der freigegebenen Repository-Adresse; Controller-App erhält eine eigene Quelle.
+- Geführter HA-OS-/Linux-Docker-Ablauf, sichere Wiederverwendung, ausdrückliche zusätzliche Kopplung und Statusdialog.
+- Unklarer Kopplungszustand bleibt über HA-Neustarts gesperrt; bewusst geführte Offline-/Neustartprüfung vor einem erneuten Versuch.
+- Kein App-Installer schreibt mehr in den von HACS/Marketplace verwalteten Integrationsordner. Neue Pakete enthalten ausschließlich Integration und Anleitungen.
+- Bestehende Controllerwechsel erhalten einen getrennten, prüfsummenbasierten Export-/Importweg. Keine Änderung an bestehenden Matter-Fabrics oder Entitäts-IDs als Update-Schritt.
+- Karten bleiben auf dem veröffentlichten 1.4.1-Stand. Live-Abnahme der neuen Einrichtung/Migration steht aus; kein stabiles Release.
+
 # 1.4.1 – 25.10.2026
 
 - Raumausschnitt: Raumraster und Meterangaben bleiben gerade, während Position und Drehung Sensor, Zonen und Personen im Raum ausrichten.

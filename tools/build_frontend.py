@@ -1,4 +1,4 @@
-"""Bundle both cards without runtime imports, for identical HACS/app delivery."""
+"""Bundle both cards for the HACS/Marketplace integration, without runtime imports."""
 from pathlib import Path
 import re
 
@@ -16,8 +16,7 @@ def build():
     if re.search(r'^\s*(import |export )', bundle, re.M):
         raise ValueError('The delivered module must be self-contained')
     result = (ROOT / 'frontend/aqara-fp400-zone-card.js').read_text() + bundle
-    for target in ['custom_components/aqara_fp400/www/aqara-fp400-zone-card.js',
-                   'fp400_setup/integration/aqara_fp400/www/aqara-fp400-zone-card.js']:
+    for target in ['custom_components/aqara_fp400/www/aqara-fp400-zone-card.js']:
         (ROOT / target).write_text(result)
     return result
 
