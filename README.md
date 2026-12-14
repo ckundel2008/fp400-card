@@ -6,6 +6,14 @@ Ein experimenteller Fork von [RAR/ha-aqara-fp400](https://github.com/RAR/ha-aqar
 
 > **Prüfstand:** Historische Sitz- und Gangtests mit einem echten FP400 sind abgeschlossen. Die Raumrasterkorrektur ist durch automatisierte Tests und eine Browser-Simulation geprüft; eine physische Eckmontage, mehrere reale FP400 und ARM64-Hardware sind noch nicht abgenommen. [Testergebnisse und Grenzen](PRUEFSTAND.md).
 
+## Project at a glance (English)
+
+FP400 Card adds zone maps and live target positions for the Aqara FP400 to Home Assistant. A separate local Matter controller enables the additional features without replacing the existing Matter server or removing its devices. This is an experimental, independent project based on [RAR/ha-aqara-fp400](https://github.com/RAR/ha-aqara-fp400).
+
+- [Latest published release: integration 1.4.1 / controller 0.2.2](https://github.com/ckundel2008/fp400-card/releases/tag/v1.4.1)
+- [Setup and troubleshooting (German)](ANLEITUNG.md) · [Test evidence and limitations (German)](PRUEFSTAND.md)
+- Earlier single-sensor sitting and walking tests were completed on real hardware. The 1.4.1 room-grid correction was verified with automated tests and a simulated browser run. Physical corner mounting with 1.4.1, multiple real sensors, ARM64 hardware and full iPhone touch interaction remain unverified.
+
 ## Vorschau
 
 **Neu in 1.4.1:** Im Raumausschnitt bleiben Raumraster und Meterangaben gerade. **Sensordrehung im Raum** richtet den Sensor und seine Zonen/Personen unabhängig davon aus. Beim ausdrücklichen Bearbeiten werden die tatsächlichen Sensorzellen eingeblendet. Bestehende Konfigurationen und Kopplungen bleiben erhalten.

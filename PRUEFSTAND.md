@@ -19,6 +19,17 @@ Das Raumrechteck mit seinem Raster und den Meterangaben bleibt gerade. Sensorpos
 
 Ein Pfeil, der nur den Montageort markiert, belegt keine Blickrichtung. Raummaße, Montageort und Blickrichtung müssen zum realen Raum passen.
 
+### Gezielter Nachtest des öffentlichen Hauptbranches am 14.12.2026
+
+In einer frischen lokalen Kopie von [`d162da8`](https://github.com/ckundel2008/fp400-card/commit/d162da85d048c733142f2ff0e25f64508c748d0d) bestanden 50 JavaScript-Tests (Grundriss, Editor, Ressourcenpaket) und 11 Python-Tests (Positionsmeldungen und Zustandsverarbeitung). Ausgeführt auf macOS mit Node 24.20.0 und Python 3.13.15:
+
+```sh
+node --test tests/floorplan.test.mjs tests/floorplan-preparation.test.mjs
+python3.13 tests/test_node_updates.py
+```
+
+Dieser Nachtest verwendet synthetische Daten. Es war kein Sensor oder Home-Assistant-System verbunden; die offenen Hardwareprüfungen bleiben offen.
+
 ## Frühere reale Prüfungen
 
 ### Sitztest mit einer echten Person – bestanden (historisch)
